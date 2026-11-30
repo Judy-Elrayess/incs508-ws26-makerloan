@@ -8,10 +8,9 @@ German International University – Requirements Engineering (INCS508), Winter 2
 
 30 November 2026
 ## Revision History
-
 | Name | Date | Reason For Changes | Version |
 |------|------|--------------------|---------|
-|      |      |                    |         |
+| Judy Ahmed, Malak Ehab, Maleeka Sabek, Arwa Mohamed, Gamila Yasser, Youssef Ayman | 30 Nov 2026 | Initial version for Milestone 1 (Iteration 1) | 1.0 |
 
 ---
 
@@ -114,8 +113,8 @@ Priority: High
 #### 4.1.3 Functional Requirements
 
 - **R01 (FR):** A borrower shall be able to check an item's availability online on a date the borrower chooses
-- **R02 (FR):** A borrower shall be able to reserve an item for only 24 hours on the chosen date, if not picked up the item will be become available again
-- **R03 (FR):** A borrower is allowed to reserve/borrow up to 3 items in total as their limit simultaneously
+- **R02 (FR):** A borrower shall be able to reserve an item for only 24 hours on the chosen date, if not picked up the item will become available again
+- **R03 (FR):** A borrower is allowed to reserve/borrow up to 3 items in total simultaneously.
 
 ### 4.2 F2 – Recording Loans and Checking Item Placement
 
@@ -132,8 +131,8 @@ Priority: High
 
 #### 4.2.3 Functional Requirements
 
-- **R04 (FR):** A loan desk assistant shall be able to list the item that has been borrowed, the ID and name of borrower, the borrowing date and due date
-- **R05 (FR):** A loan desk assistant shall be able to record the date on which the item is returned and list the item condition with either good or damaged
+- **R04 (FR):** A loan desk assistant shall be able to record the item that has been borrowed, the ID and name of borrower, the borrowing date and due date
+- **R05 (FR):** A loan desk assistant shall be able to record the date on which the item is returned and record the item condition with either good or damaged
 - **R06 (FR):** A loan desk assistant and the manager shall be able to look up an item and check whether it's available, on loan or reserved, who has it and the due date
 - **R14 (C):** The system shall use the finance asset register ID for each item
 
@@ -152,10 +151,10 @@ Priority: High
 
 #### 4.3.3 Functional Requirements
 
-- **R07 (FR):** A borrower shall get a notified reminder about the due date 24 hours before
+- **R07 (FR):** A borrower shall get a reminder about the due date 24 hours before
 - **R08 (FR):** A borrower with an overdue item shall get a notification of a warning once the item is overdue
-- **R09 (FR):** If the item still isn't returned 24 hours after it became overdue the borrower shall get blocked from reserving and borrowing until item is returned
-- **R10 (FR):** The loan desk assistant and manager shall both have access to overdue list which contains the columns: name of the item, name of the borrower, and days it's overdue
+- **R09 (FR):** If the item still isn't returned 24 hours after it became overdue the borrower shall be blocked from reserving and borrowing until the item is returned
+- **R10 (FR):** The loan desk assistant and manager shall both have access to the overdue list which contains the columns: name of the item, name of the borrower, and days it's overdue
 
 ### 4.4 F4 – Safety Briefing and Check-out Blocking
 
@@ -198,8 +197,7 @@ The availability page performance requirement is specified in R15.
 The safety controls for borrowing power tools and electronics kits are covered by R11 and R12.
 
 ### 5.3 Security Requirements
-Borrowers must authenticate using their university accounts (R13). Borrowers can use borrower functions, such as checking availability, making reservations and viewing their own loans and notifications. Loan desk assistants can record loans and returns, look up items, view the overdue list and record safety briefings (R04, R05, R06, R10 and R11). The manager can look up items and view the overdue list (R06 and R10). The prototype also provides the manager with an Asset register screen. Borrowers must not have access to assistant or manager functions.
-
+Borrowers must authenticate using their university accounts (R13). Borrowers can use borrower functions, such as checking availability, making reservations and viewing their own loans and notifications. Loan desk assistants can record loans and returns, look up items, view the overdue list and record safety briefings (R04, R05, R06, R10 and R11). The manager can look up items and view the overdue list (R06 and R10).
 ### 5.4 Software Quality Attributes
 - **Usability:** Borrowers can check item availability and make reservations online instead of having to ask the loan desk.
 - **Reliability:** Loan and return records help the loan desk keep track of item status and identify overdue items.
@@ -222,7 +220,7 @@ None.
 - **Check-in:** The process of recording an item's return.
 - **Check-out:** The process of recording an item's loan to a borrower.
 - **Due date:** The date by which a borrowed item must be returned.
-- **Loan desk assistant:** The staff member who records loans, returns and completed safety briefings.
+- **Loan desk assistant:** The student assistant who records loans, returns and completed safety briefings.
 - **Manager:** The person responsible for managing or overseeing makerspace equipment loans.
 - **Overdue:** An item that has not been returned by its due date.
 - **Reservation:** A request to hold an item for a borrower for a limited period.
@@ -247,18 +245,18 @@ None.
 
 | Req. | Type | Feature | Case source | Prototype |
 |------|------|---------|-------------|-----------|
-| R01 | FR | F1 | | |
-| R02 | FR | F1 | | |
-| R03 | FR | F1 | | |
-| R04 | FR | F2 | | |
-| R05 | FR | F2 | | |
-| R06 | FR | F2 | | |
-| R07 | FR | F3 | | |
-| R08 | FR | F3 | | |
-| R09 | FR | F3 | | |
-| R10 | FR | F3 | | |
-| R11 | FR | F4 | | |
-| R12 | FR | F4 | | |
-| R13 | C | F5 | | |
-| R14 | C | F2 | | |
-| R15 | NFR | F5 | | |
+| R01 | FR | F1 | BG2 + availability problem | Borrower → Availability & Reserve |
+| R02 | FR | F1 | BG2 + 24-hour reservation rule (team defined) | Borrower → Availability & Reserve |
+| R03 | FR | F1 | Loan limits deliberately left open + maximum 3 items per borrower (team defined)  | Availability & Reserve; Desk → Check-out |
+| R04 | FR | F2 | BG1 + item tracking problem | Desk → Check-out |
+| R05 | FR | F2 | BG1 + item tracking problem | Desk → Check-in |
+| R06 | FR | F2 | BG1 + item tracking problem | Desk/Manager → Item lookup |
+| R07 | FR | F3 | BG3 + overdue problem | Borrower → Notifications |
+| R08 | FR | F3 | BG3 + overdue problem | Borrower → Notifications |
+| R09 | FR | F3 | BG3 + overdue problem | Borrower → Availability; Desk → Check-out |
+| R10 | FR | F3 | BG3 + manual overdue follow-up | Desk/Manager → Overdue list |
+| R11 | FR | F4 | BG4 + safety briefing problem | Desk → Safety briefings |
+| R12 | FR | F4 | BG4 + safety briefing problem | Desk → Check-out |
+| R13 | C | F5 | University account constraint | Sign-in screen |
+| R14 | C | F2 | Finance asset register constraint | Manager → Asset register |
+| R15 | NFR | F5 | 3-second page loading target (team defined) | Borrower → Availability & Reserve |
