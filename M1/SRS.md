@@ -16,28 +16,48 @@ German International University – Requirements Engineering (INCS508), Winter 2
 ## 1. Introduction
 
 ### 1.1 Purpose
-<!-- Which product this SRS is for, which version/release, and what part of the system it covers. -->
+This document describes the requirements for MakerLoan, version 1.0 (Iteration 1). MakerLoan is a system for borrowing equipment from the university makerspace. This document covers the features F1 to F5 of the first version.
+
 
 ### 1.2 Document Conventions
-<!-- Conventions used in this document, e.g. IDs F1–F5 and R01–R15, FR/NFR/C, "shall". -->
+- Features are numbered F1–F5 and requirements are numbered R01–R15.
+- Each requirement shows its type: FR (functional requirement), NFR (nonfunctional requirement) or C (constraint).
+- "Shall" means the system must do this.
+- BG1–BG4 are the business goals from the MakerLoan case.
+- Each requirement is written only once, in Section 4. Other sections mention it by its ID.
 
 ### 1.3 Intended Audience and Reading Suggestions
-<!-- Who reads this SRS and how the document is organized. -->
+This document is for the makerspace manager and loan desk staff, the developers and testers of the system, and the course instructor and TAs.
+
+Sections 1 and 2 give an overview of the system. Section 3 describes the interfaces. Section 4 has the features and their requirements. Section 5 has the other nonfunctional requirements. The appendices have the glossary and the traceability matrix. Developers and testers should read Section 4.
+
 
 ### 1.4 Product Scope
-<!-- Short description of MakerLoan, its purpose and goals (link to BG1–BG4). -->
+MakerLoan is a website for borrowing equipment from the university makerspace, like cameras, laptops, electronics kits and power tools. It replaces the paper slips and spreadsheet the loan desk uses now.
+
+With MakerLoan, borrowers can check and reserve items online, and the loan desk can record loans and returns. The system also sends reminders, blocks late borrowers, and checks the safety briefing before power tools or electronics kits are borrowed. This supports the business goals BG1–BG4 in the case.
+
 
 ### 1.5 References
-<!-- Case description, SRS template (Week 7), PDRE lecture (Week 8), etc. -->
+1. MakerLoan case description, Requirements Engineering (INCS508), GIU, Winter 2026.
+2. SRS template, INCS508, Week 7 lecture.
+3. PDRE lecture, INCS508, Week 8.
+4. MakerLoan prototype, in the `M1/prototype` folder of our repository.
 
 ## 2. Overall Description
 
 ### 2.1 Product Perspective
-<!-- Where MakerLoan comes from (replaces paper slips + spreadsheet) and what it connects to. -->
+MakerLoan is a new system. Before it, the loan desk used paper slips and a spreadsheet. Borrowers had to ask the desk if an item was available, and it was hard to know who had an item or which items were late.
+
+MakerLoan works on its own, but it uses two university systems: the university account login (R13) and the finance asset register IDs for the items (R14). It also sends notifications to borrowers (R07, R08).
+
 
 ### 2.2 Product Functions
-<!-- High-level summary of the main functions (bullet list is fine). -->
-
+- **F1 – Checking Availability and Reservations:** borrowers check if an item is free on a date and reserve it (max 3 items at a time).
+- **F2 – Recording Loans and Checking Item Placement:** the assistant records loans and returns, and the assistant and manager can look up any item.
+- **F3 – Reminders and Overdue Handling:** the system sends reminders and late warnings, blocks late borrowers, and shows a list of late items.
+- **F4 – Safety Briefing and Check-out Blocking:** borrowers can't take power tools or electronics kits without doing the safety briefing.
+- **F5 – Access Rules and Performance:** borrowers log in with their university account, and the availability page loads fast.
 ### 2.3 User Classes and Characteristics
 <!-- Borrowers (students, staff), loan desk assistants, manager, lecturers, etc. -->
 
