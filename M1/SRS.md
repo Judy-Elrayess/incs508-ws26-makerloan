@@ -1,10 +1,12 @@
 # Software Requirements Specification for MakerLoan
 
-Version 1.0
-Prepared by: <team members>
-German International University – Requirements Engineering (INCS508), Winter 2026
-<date>
+**Version 1.0**
 
+**Prepared by:** Judy Ahmed, Malak Ehab, Maleeka Sabek, Arwa Mohamed, Gamila Yasser, Youssef Ayman
+
+German International University – Requirements Engineering (INCS508), Winter 2026
+
+30 November 2026
 ## Revision History
 
 | Name | Date | Reason For Changes | Version |
@@ -58,30 +60,41 @@ MakerLoan works on its own, but it uses two university systems: the university a
 - **F3 – Reminders and Overdue Handling:** the system sends reminders and late warnings, blocks late borrowers, and shows a list of late items.
 - **F4 – Safety Briefing and Check-out Blocking:** borrowers can't take power tools or electronics kits without doing the safety briefing.
 - **F5 – Access Rules and Performance:** borrowers log in with their university account, and the availability page loads fast.
+
 ### 2.3 User Classes and Characteristics
-<!-- Borrowers (students, staff), loan desk assistants, manager, lecturers, etc. -->
+Students use MakerLoan to borrow items regularly, staff can also borrow items every now and then. Desk assistants and managers  can view data. Desk assistants can record loans, returns and safety briefings. The most important group is borrowers as they're the ones able to use the system for its main purpose which is organizing borrowed items.
 
 ### 2.4 Operating Environment
-<!-- Where it runs (browser, devices, hosting). -->
+MakerLoan is a web app used in a browser, borrowers can check availability from anywhere, their laptops and phones. Desk assistants use it at the loan desk, on the desk computer. Since university IT controls the hosting it runs on the university's servers.
 
 ### 2.5 Design and Implementation Constraints
-<!-- Limits on the developers. Refer to the C requirements by ID instead of repeating them. -->
+1) Developers must use the university account everyone has to login (see R13)
+2) The item's IDs are pre-decided from the finance department list so they must be used (see R14)
+3) Expensive tools and services are not to be used to stay within budget limits
 
 ### 2.6 User Documentation
-<!-- Manuals / help delivered with the system. -->
+Users will receive help through a short user guide as a help page inside the app and another guide for desk assistants.
 
 ### 2.7 Assumptions and Dependencies
-<!-- Assumed factors and external dependencies. -->
+We assume that borrowers have a phone or laptop connected to the internet. University IT provides the login system and keeps it working. The finance department keeps its asset register IDs up to date.
 
 ## 3. External Interface Requirements
 
 ### 3.1 User Interfaces
+MakerLoan is a website accessed through a web browser. Borrowers use the Availability & reserve screen to check item status and make reservations. They can also use My loans & reservations to see their loans and reservations, and Notifications to view reminders and overdue warnings.
+
+The loan desk assistant uses the Check-out screen to record loans, Check-in to record returns and item condition, Item lookup to check item status, Overdue list to view late items, and Safety briefings to record completed briefings.
+
+The manager uses Item lookup and Overdue list, and can view the Asset register.
 
 ### 3.2 Hardware Interfaces
+None.
 
 ### 3.3 Software Interfaces
+MakerLoan uses the university account login system to authenticate borrowers (R13). It also uses the finance asset register IDs to identify each item (R14).
 
 ### 3.4 Communications Interfaces
+MakerLoan sends email notifications to borrowers for due-date reminders and overdue warnings (R07 and R08). Borrowers can also view notifications through the Notifications screen.
 
 ## 4. System Features
 
@@ -136,6 +149,7 @@ Priority: High
 - The borrower does not return the item on time. The system sends an overdue warning.
 - The borrower still does not return the item after 24 hours of being overdue. The system blocks them from borrowing or reserving other items until the overdue item is returned.
 - The assistant or manager opens the overdue list. The system shows the item name, borrower name and how many days it is overdue.
+
 #### 4.3.3 Functional Requirements
 
 - **R07 (FR):** A borrower shall get a notified reminder about the due date 24 hours before
@@ -149,9 +163,11 @@ Priority: High
 This feature makes sure that borrowers complete the safety briefing before borrowing electronics kits or power tools. It helps avoid accidents and makes sure the safety rules are followed.
 
 Priority: High
+
 #### 4.4.2 Stimulus/Response Sequences
 - The borrower completes the safety briefing. The assistant records it in the system.
 - The borrower tries to borrow a power tool or electronics kit without completing the briefing. The system blocks the check-out.
+
 #### 4.4.3 Functional Requirements
 
 - **R11 (FR):** A loan desk assistant shall be able to record that a borrower has completed the safety briefing for electronics kits and power tools
@@ -163,9 +179,11 @@ Priority: High
 This feature makes sure that borrowers use their university account to log in. It also makes sure the availability page opens quickly and does not take too much time.
 
 Priority: Medium
+
 #### 4.5.2 Stimulus/Response Sequences
 - The borrower enters their university account details. The system logs them in.
 - The borrower opens the availability page. The system loads the page within 3 seconds.
+
 #### 4.5.3 Requirements
 
 - **R13 (C):** Borrowers shall log in using their university account
@@ -174,24 +192,56 @@ Priority: Medium
 ## 5. Other Nonfunctional Requirements
 
 ### 5.1 Performance Requirements
-<!-- Refer to R15 instead of repeating it (DRY). -->
+The availability page performance requirement is specified in R15.
 
 ### 5.2 Safety Requirements
+The safety controls for borrowing power tools and electronics kits are covered by R11 and R12.
 
 ### 5.3 Security Requirements
+Borrowers must authenticate using their university accounts (R13). Borrowers can use borrower functions, such as checking availability, making reservations and viewing their own loans and notifications. Loan desk assistants can record loans and returns, look up items, view the overdue list and record safety briefings (R04, R05, R06, R10 and R11). The manager can look up items and view the overdue list (R06 and R10). The prototype also provides the manager with an Asset register screen. Borrowers must not have access to assistant or manager functions.
 
 ### 5.4 Software Quality Attributes
+- **Usability:** Borrowers can check item availability and make reservations online instead of having to ask the loan desk.
+- **Reliability:** Loan and return records help the loan desk keep track of item status and identify overdue items.
 
 ### 5.5 Business Rules
-<!-- Who may do what under which conditions (e.g. limits, blocking, briefing rules). -->
+- **BR1 – Borrowing limit:** A borrower can have up to 3 items in total at the same time (R03).
+- **BR2 – Reservation expiry:** A reserved item is held for 24 hours. If it is not picked up within that period, it becomes available again (R02).
+- **BR3 – Overdue restriction:** A borrower who has not returned an item within 24 hours after it becomes overdue is blocked from borrowing and reserving until the item is returned (R09).
+- **BR4 – Safety briefing:** A borrower must complete the safety briefing before checking out an electronics kit or power tool (R11 and R12).
 
 ## 6. Other Requirements
+None.
 
 ## Appendix A: Glossary
 
+- **Asset register:** The finance department's list of university assets.
+- **Asset register ID:** The unique identifier assigned to an item in the finance asset register.
+- **Borrower:** A student or staff member who borrows equipment from the makerspace.
+- **Briefing / Safety briefing:** The safety instructions that must be completed before borrowing electronics kits or power tools.
+- **Check-in:** The process of recording an item's return.
+- **Check-out:** The process of recording an item's loan to a borrower.
+- **Due date:** The date by which a borrowed item must be returned.
+- **Loan desk assistant:** The staff member who records loans, returns and completed safety briefings.
+- **Manager:** The person responsible for managing or overseeing makerspace equipment loans.
+- **Overdue:** An item that has not been returned by its due date.
+- **Reservation:** A request to hold an item for a borrower for a limited period.
+
 ## Appendix B: Analysis Models
 
+**Borrowing and return process:**
+
+1. The borrower checks the item's availability for a chosen date and makes a reservation if the item is available (R01, R02).
+2. Before check-out, the assistant checks the borrower's item limit and, when required, confirms that the safety briefing has been completed (R03, R11, R12).
+3. The assistant records the loan details, including the item, borrower, borrowing date and due date (R04).
+4. When the item is returned, the assistant records the return date and item condition (R05).
+5. The system sends a reminder 24 hours before the due date and an overdue warning if the item is not returned on time (R07, R08).
+6. If the item remains overdue for 24 hours, the system blocks the borrower from borrowing or reserving until the item is returned (R09).
+7. The assistant and manager can view the overdue list (R10).
+
 ## Appendix C: To Be Determined List
+
+- The standard loan duration for each equipment type is not specified in the case and needs to be confirmed.
 
 ## Appendix D: Traceability Matrix
 
