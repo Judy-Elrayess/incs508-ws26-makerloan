@@ -1,0 +1,214 @@
+# Software Requirements Specification for MakerLoan
+
+Version 1.0
+Prepared by: <team members>
+German International University – Requirements Engineering (INCS508), Winter 2026
+<date>
+
+## Revision History
+
+| Name | Date | Reason For Changes | Version |
+|------|------|--------------------|---------|
+|      |      |                    |         |
+
+---
+
+## 1. Introduction
+
+### 1.1 Purpose
+This document describes the requirements for MakerLoan, version 1.0 (Iteration 1). MakerLoan is a system for borrowing equipment from the university makerspace. This document covers the features F1 to F5 of the first version.
+
+
+### 1.2 Document Conventions
+- Features are numbered F1–F5 and requirements are numbered R01–R15.
+- Each requirement shows its type: FR (functional requirement), NFR (nonfunctional requirement) or C (constraint).
+- "Shall" means the system must do this.
+- BG1–BG4 are the business goals from the MakerLoan case.
+- Each requirement is written only once, in Section 4. Other sections mention it by its ID.
+
+### 1.3 Intended Audience and Reading Suggestions
+This document is for the makerspace manager and loan desk staff, the developers and testers of the system, and the course instructor and TAs.
+
+Sections 1 and 2 give an overview of the system. Section 3 describes the interfaces. Section 4 has the features and their requirements. Section 5 has the other nonfunctional requirements. The appendices have the glossary and the traceability matrix. Developers and testers should read Section 4.
+
+
+### 1.4 Product Scope
+MakerLoan is a website for borrowing equipment from the university makerspace, like cameras, laptops, electronics kits and power tools. It replaces the paper slips and spreadsheet the loan desk uses now.
+
+With MakerLoan, borrowers can check and reserve items online, and the loan desk can record loans and returns. The system also sends reminders, blocks late borrowers, and checks the safety briefing before power tools or electronics kits are borrowed. This supports the business goals BG1–BG4 in the case.
+
+
+### 1.5 References
+1. MakerLoan case description, Requirements Engineering (INCS508), GIU, Winter 2026.
+2. SRS template, INCS508, Week 7 lecture.
+3. PDRE lecture, INCS508, Week 8.
+4. MakerLoan prototype, in the `M1/prototype` folder of our repository.
+
+## 2. Overall Description
+
+### 2.1 Product Perspective
+MakerLoan is a new system. Before it, the loan desk used paper slips and a spreadsheet. Borrowers had to ask the desk if an item was available, and it was hard to know who had an item or which items were late.
+
+MakerLoan works on its own, but it uses two university systems: the university account login (R13) and the finance asset register IDs for the items (R14). It also sends notifications to borrowers (R07, R08).
+
+
+### 2.2 Product Functions
+- **F1 – Checking Availability and Reservations:** borrowers check if an item is free on a date and reserve it (max 3 items at a time).
+- **F2 – Recording Loans and Checking Item Placement:** the assistant records loans and returns, and the assistant and manager can look up any item.
+- **F3 – Reminders and Overdue Handling:** the system sends reminders and late warnings, blocks late borrowers, and shows a list of late items.
+- **F4 – Safety Briefing and Check-out Blocking:** borrowers can't take power tools or electronics kits without doing the safety briefing.
+- **F5 – Access Rules and Performance:** borrowers log in with their university account, and the availability page loads fast.
+### 2.3 User Classes and Characteristics
+<!-- Borrowers (students, staff), loan desk assistants, manager, lecturers, etc. -->
+
+### 2.4 Operating Environment
+<!-- Where it runs (browser, devices, hosting). -->
+
+### 2.5 Design and Implementation Constraints
+<!-- Limits on the developers. Refer to the C requirements by ID instead of repeating them. -->
+
+### 2.6 User Documentation
+<!-- Manuals / help delivered with the system. -->
+
+### 2.7 Assumptions and Dependencies
+<!-- Assumed factors and external dependencies. -->
+
+## 3. External Interface Requirements
+
+### 3.1 User Interfaces
+
+### 3.2 Hardware Interfaces
+
+### 3.3 Software Interfaces
+
+### 3.4 Communications Interfaces
+
+## 4. System Features
+
+### 4.1 F1 – Checking Availability and Reservations
+
+#### 4.1.1 Description and Priority
+This feature helps borrowers check if an item is available on the date they need it. Before this system, they had to ask the loan desk to check the availability for them. They can also reserve items, but each borrower can only have 3 items at the same time.
+
+Priority: High
+
+#### 4.1.2 Stimulus/Response Sequences
+- The borrower chooses an item and a date. The system shows if the item is available.
+- The borrower clicks reserve. The system keeps the item reserved for 24 hours.
+- The borrower does not pick up the item within 24 hours. The system makes it available again.
+- The borrower tries to reserve/borrow more than 3 items. The system does not allow it.
+
+#### 4.1.3 Functional Requirements
+
+- **R01 (FR):** A borrower shall be able to check an item's availability online on a date the borrower chooses
+- **R02 (FR):** A borrower shall be able to reserve an item for only 24 hours on the chosen date, if not picked up the item will be become available again
+- **R03 (FR):** A borrower is allowed to reserve/borrow up to 3 items in total as their limit simultaneously
+
+### 4.2 F2 – Recording Loans and Checking Item Placement
+
+#### 4.2.1 Description and Priority
+This feature helps the loan desk assistant record which items are borrowed and returned. It also helps the assistant and manager check the item status and know who borrowed it. Before this system, the loan desk used paper slips and a spreadsheet to keep track of the loans.
+
+Priority: High
+
+#### 4.2.2 Stimulus/Response Sequences
+- The assistant enters the item ID and borrower's details with the borrowing date and due date. The system saves the loan.
+- The assistant enters the return date and chooses if the item is good or damaged. The system updates the record.
+- The assistant or manager searches for an item. The system shows its status, who borrowed it and the due date.
+- The assistant enters the finance asset register ID. The system uses it to identify the item.
+
+#### 4.2.3 Functional Requirements
+
+- **R04 (FR):** A loan desk assistant shall be able to list the item that has been borrowed, the ID and name of borrower, the borrowing date and due date
+- **R05 (FR):** A loan desk assistant shall be able to record the date on which the item is returned and list the item condition with either good or damaged
+- **R06 (FR):** A loan desk assistant and the manager shall be able to look up an item and check whether it's available, on loan or reserved, who has it and the due date
+- **R14 (C):** The system shall use the finance asset register ID for each item
+
+### 4.3 F3 – Reminders and Overdue Handling
+
+#### 4.3.1 Description and Priority
+This feature reminds borrowers when their return date is getting close. It also sends warnings for overdue items and blocks borrowers if they do not return the item on time.
+
+Priority: High
+
+#### 4.3.2 Stimulus/Response Sequences
+- The due date is 24 hours away.The system sends a reminder to the borrower.
+- The borrower does not return the item on time. The system sends an overdue warning.
+- The borrower still does not return the item after 24 hours of being overdue. The system blocks them from borrowing or reserving other items until the overdue item is returned.
+- The assistant or manager opens the overdue list. The system shows the item name, borrower name and how many days it is overdue.
+#### 4.3.3 Functional Requirements
+
+- **R07 (FR):** A borrower shall get a notified reminder about the due date 24 hours before
+- **R08 (FR):** A borrower with an overdue item shall get a notification of a warning once the item is overdue
+- **R09 (FR):** If the item still isn't returned 24 hours after it became overdue the borrower shall get blocked from reserving and borrowing until item is returned
+- **R10 (FR):** The loan desk assistant and manager shall both have access to overdue list which contains the columns: name of the item, name of the borrower, and days it's overdue
+
+### 4.4 F4 – Safety Briefing and Check-out Blocking
+
+#### 4.4.1 Description and Priority
+This feature makes sure that borrowers complete the safety briefing before borrowing electronics kits or power tools. It helps avoid accidents and makes sure the safety rules are followed.
+
+Priority: High
+#### 4.4.2 Stimulus/Response Sequences
+- The borrower completes the safety briefing. The assistant records it in the system.
+- The borrower tries to borrow a power tool or electronics kit without completing the briefing. The system blocks the check-out.
+#### 4.4.3 Functional Requirements
+
+- **R11 (FR):** A loan desk assistant shall be able to record that a borrower has completed the safety briefing for electronics kits and power tools
+- **R12 (FR):** The system shall block a borrower from check-out who tries to borrow an electronics kit or power tool without completing the safety briefing first
+
+### 4.5 F5 – Access Rules and Performance
+
+#### 4.5.1 Description and Priority
+This feature makes sure that borrowers use their university account to log in. It also makes sure the availability page opens quickly and does not take too much time.
+
+Priority: Medium
+#### 4.5.2 Stimulus/Response Sequences
+- The borrower enters their university account details. The system logs them in.
+- The borrower opens the availability page. The system loads the page within 3 seconds.
+#### 4.5.3 Requirements
+
+- **R13 (C):** Borrowers shall log in using their university account
+- **R15 (NFR):** The availability page shall load within 3 seconds
+
+## 5. Other Nonfunctional Requirements
+
+### 5.1 Performance Requirements
+<!-- Refer to R15 instead of repeating it (DRY). -->
+
+### 5.2 Safety Requirements
+
+### 5.3 Security Requirements
+
+### 5.4 Software Quality Attributes
+
+### 5.5 Business Rules
+<!-- Who may do what under which conditions (e.g. limits, blocking, briefing rules). -->
+
+## 6. Other Requirements
+
+## Appendix A: Glossary
+
+## Appendix B: Analysis Models
+
+## Appendix C: To Be Determined List
+
+## Appendix D: Traceability Matrix
+
+| Req. | Type | Feature | Case source | Prototype |
+|------|------|---------|-------------|-----------|
+| R01 | FR | F1 | | |
+| R02 | FR | F1 | | |
+| R03 | FR | F1 | | |
+| R04 | FR | F2 | | |
+| R05 | FR | F2 | | |
+| R06 | FR | F2 | | |
+| R07 | FR | F3 | | |
+| R08 | FR | F3 | | |
+| R09 | FR | F3 | | |
+| R10 | FR | F3 | | |
+| R11 | FR | F4 | | |
+| R12 | FR | F4 | | |
+| R13 | C | F5 | | |
+| R14 | C | F2 | | |
+| R15 | NFR | F5 | | |
