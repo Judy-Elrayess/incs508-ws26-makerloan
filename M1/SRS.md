@@ -1,10 +1,12 @@
 # Software Requirements Specification for MakerLoan
 
-Version 1.0
-Prepared by: <team members>
-German International University – Requirements Engineering (INCS508), Winter 2026
-<date>
+**Version 1.0**
 
+**Prepared by:** Judy Ahmed, Malak Ehab, Maleeka Sabek, Arwa Mohamed, Gamila Yasser, Youssef Ayman
+
+German International University – Requirements Engineering (INCS508), Winter 2026
+
+30 November 2026
 ## Revision History
 
 | Name | Date | Reason For Changes | Version |
