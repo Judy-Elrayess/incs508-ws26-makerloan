@@ -59,19 +59,20 @@ MakerLoan works on its own, but it uses two university systems: the university a
 - **F4 – Safety Briefing and Check-out Blocking:** borrowers can't take power tools or electronics kits without doing the safety briefing.
 - **F5 – Access Rules and Performance:** borrowers log in with their university account, and the availability page loads fast.
 ### 2.3 User Classes and Characteristics
-<!-- Borrowers (students, staff), loan desk assistants, manager, lecturers, etc. -->
+Students use MakerLoan to borrow items regularly, staff can also borrow items every now and then. Desk assistants and managers  can view data. Desk assistants can record loans, returns and safety briefings. The most important group is borrowers as they're the ones able to use the system for its main purpose which is organizing borrowed items.
 
 ### 2.4 Operating Environment
-<!-- Where it runs (browser, devices, hosting). -->
+MakerLoan is a web app used in a browser, borrowers can check availability from anywhere, their laptops and phones. Desk assistants use it at the loan desk, on the desk computer. Since university IT controls the hosting it runs on the university's servers.
 
 ### 2.5 Design and Implementation Constraints
-<!-- Limits on the developers. Refer to the C requirements by ID instead of repeating them. -->
-
+1) Developers must use the university account everyone has to login (see R13)
+2) The item's IDs are pre-decided from the finance department list so they must be used (see R14)
+3) Expensive tools and services are not to be used to stay within budget limits
 ### 2.6 User Documentation
-<!-- Manuals / help delivered with the system. -->
+Users will receive help through a short user guide as a help page inside the app and another guide for desk assistants.
 
 ### 2.7 Assumptions and Dependencies
-<!-- Assumed factors and external dependencies. -->
+We assume that borrowers have a phone or laptop connected to the internet. University IT provides the login system and keeps it working. The finance department keeps its asset register IDs up to date.
 
 ## 3. External Interface Requirements
 
