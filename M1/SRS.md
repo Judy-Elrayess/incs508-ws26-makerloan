@@ -259,4 +259,4 @@ None.
 | R12 | FR | F4 | BG4 + safety briefing problem | Desk → Check-out |
 | R13 | C | F5 | University account constraint | Sign-in screen |
 | R14 | C | F2 | Finance asset register constraint | Manager → Asset register |
-| R15 | NFR | F5 | 3-second page loading target (team defined) | Borrower → Availability & Reserve |
+| R15 | NFR | F5 |BG2 +  3-second page loading target (team defined) | Borrower → Availability & Reserve |
