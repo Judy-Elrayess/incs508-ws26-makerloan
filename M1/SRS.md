@@ -247,7 +247,7 @@ None.
 |------|------|---------|-------------|-----------|
 | R01 | FR | F1 | BG2 + availability problem | Borrower → Availability & Reserve |
 | R02 | FR | F1 | BG2 + 24-hour reservation rule (team defined) | Borrower → Availability & Reserve |
-| R03 | FR | F1 | Marco Rossi (student representative, fair access) + Loan limits deliberately left open + maximum 3 items per borrower (team defined)  | Availability & Reserve; Desk → Check-out |
+| R03 | FR | F1 | Marco Rossi (student representative) + Loan limits deliberately left open + maximum 3 items per borrower (team defined)  | Availability & Reserve; Desk → Check-out |
 | R04 | FR | F2 | BG1 + item tracking problem | Desk → Check-out |
 | R05 | FR | F2 | BG1 + item tracking problem | Desk → Check-in |
 | R06 | FR | F2 | BG1 + item tracking problem | Desk/Manager → Item lookup |
