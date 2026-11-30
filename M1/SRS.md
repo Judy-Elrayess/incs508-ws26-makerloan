@@ -2,7 +2,7 @@
 
 **Version 1.0**
 
-**Prepared by:** Judy Ahmed, Malak Ehab, Maleeka Sabek, Arwa Mohamed, Gamila Yasser, Youssef Ayman
+**Prepared by:** Judy Ahmed, Malak Ehab, Maleeka Sabek, Arwa Mohamed, Gamila Yasser, Youssef Ayman, Joudy Hagar
 
 German International University – Requirements Engineering (INCS508), Winter 2026
 
@@ -10,7 +10,7 @@ German International University – Requirements Engineering (INCS508), Winter 2
 ## Revision History
 | Name | Date | Reason For Changes | Version |
 |------|------|--------------------|---------|
-| Judy Ahmed, Malak Ehab, Maleeka Sabek, Arwa Mohamed, Gamila Yasser, Youssef Ayman | 30 Nov 2026 | Initial version for Milestone 1 (Iteration 1) | 1.0 |
+| Judy Ahmed, Malak Ehab, Maleeka Sabek, Arwa Mohamed, Gamila Yasser, Youssef Ayman , Joudy Hagar | 30 Nov 2026 | Initial version for Milestone 1 (Iteration 1) | 1.0 |
 
 ---
 
@@ -247,7 +247,7 @@ None.
 |------|------|---------|-------------|-----------|
 | R01 | FR | F1 | BG2 + availability problem | Borrower → Availability & Reserve |
 | R02 | FR | F1 | BG2 + 24-hour reservation rule (team defined) | Borrower → Availability & Reserve |
-| R03 | FR | F1 | Loan limits deliberately left open + maximum 3 items per borrower (team defined)  | Availability & Reserve; Desk → Check-out |
+| R03 | FR | F1 | Marco Rossi (student representative, fair access) + Loan limits deliberately left open + maximum 3 items per borrower (team defined)  | Availability & Reserve; Desk → Check-out |
 | R04 | FR | F2 | BG1 + item tracking problem | Desk → Check-out |
 | R05 | FR | F2 | BG1 + item tracking problem | Desk → Check-in |
 | R06 | FR | F2 | BG1 + item tracking problem | Desk/Manager → Item lookup |
