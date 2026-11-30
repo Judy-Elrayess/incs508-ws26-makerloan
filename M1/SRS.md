@@ -8,10 +8,9 @@ German International University – Requirements Engineering (INCS508), Winter 2
 
 30 November 2026
 ## Revision History
-
 | Name | Date | Reason For Changes | Version |
 |------|------|--------------------|---------|
-|      |      |                    |         |
+| Judy Ahmed, Malak Ehab, Maleeka Sabek, Arwa Mohamed, Gamila Yasser, Youssef Ayman | 30 Nov 2026 | Initial version for Milestone 1 (Iteration 1) | 1.0 |
 
 ---
 
