@@ -245,18 +245,18 @@ None.
 
 | Req. | Type | Feature | Case source | Prototype |
 |------|------|---------|-------------|-----------|
-| R01 | FR | F1 | | |
-| R02 | FR | F1 | | |
-| R03 | FR | F1 | | |
-| R04 | FR | F2 | | |
-| R05 | FR | F2 | | |
-| R06 | FR | F2 | | |
-| R07 | FR | F3 | | |
-| R08 | FR | F3 | | |
-| R09 | FR | F3 | | |
-| R10 | FR | F3 | | |
-| R11 | FR | F4 | | |
-| R12 | FR | F4 | | |
-| R13 | C | F5 | | |
-| R14 | C | F2 | | |
-| R15 | NFR | F5 | | |
+| R01 | FR | F1 | BG2 + availability problem | Borrower → Availability & Reserve |
+| R02 | FR | F1 | BG2 + 24-hour reservation rule (team defined) | Borrower → Availability & Reserve |
+| R03 | FR | F1 | Loan limits deliberately left open + maximum 3 items per borrower (team defined)  | Availability & Reserve; Desk → Check-out |
+| R04 | FR | F2 | BG1 + item tracking problem | Desk → Check-out |
+| R05 | FR | F2 | BG1 + item tracking problem | Desk → Check-in |
+| R06 | FR | F2 | BG1 + item tracking problem | Desk/Manager → Item lookup |
+| R07 | FR | F3 | BG3 + overdue problem | Borrower → Notifications |
+| R08 | FR | F3 | BG3 + overdue problem | Borrower → Notifications |
+| R09 | FR | F3 | BG3 + overdue problem | Borrower → Availability; Desk → Check-out |
+| R10 | FR | F3 | BG3 + manual overdue follow-up | Desk/Manager → Overdue list |
+| R11 | FR | F4 | BG4 + safety briefing problem | Desk → Safety briefings |
+| R12 | FR | F4 | BG4 + safety briefing problem | Desk → Check-out |
+| R13 | C | F5 | University account constraint | Sign-in screen |
+| R14 | C | F2 | Finance asset register constraint | Manager → Asset register |
+| R15 | NFR | F5 | 3-second page loading target (team defined) | Borrower → Availability & Reserve |
