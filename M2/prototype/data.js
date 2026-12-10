@@ -7,7 +7,7 @@ const SEED = {
   // Demo clock start: Monday 30 Nov 2026, 10:00
   now: "2026-11-30T10:00:00",
 
-  // University accounts (R13). Login is simulated university single sign-on.
+  // University accounts (R17). Login is simulated university single sign-on.
   users: [
     { id: "u1", uniId: "S-20231", name: "Mia Wagner",    email: "mia.wagner@uni-berlin.example",    role: "borrower", type: "Student" },
     { id: "u2", uniId: "S-20232", name: "Yusuf Demir",   email: "yusuf.demir@uni-berlin.example",   role: "borrower", type: "Student" },

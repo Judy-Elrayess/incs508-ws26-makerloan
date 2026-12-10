@@ -1,5 +1,6 @@
 // MakerLoan prototype – application logic (vanilla JS, no build step).
-// Requirement IDs (R01–R15) are marked in comments and shown as tags in the UI.
+// Requirement IDs are marked in comments and shown as tags in the UI.
+// Itr2: F5 removed (R13, R15 deleted). Login is now R17 (F2), availability page load time is now R16 (F1).
 
 const STORE_KEY = "makerloan-demo-v1";
 const DAY = 24 * 60 * 60 * 1000;
@@ -206,10 +207,10 @@ function render() {
     ${flash ? `<div class="flash ${flash.ok ? "ok" : "err"}">${flash.text}</div>` : ""}
     <main>${body}</main>`;
   if (view === "avail") {
-    // R15: measure and show how long the availability page took to load
+    // R16: measure and show how long the availability page took to load
     const ms = performance.now() - t0;
     const el = document.getElementById("loadtime");
-    if (el) el.innerHTML = `${req("R15")} Page loaded in <b>${ms.toFixed(1)} ms</b> (target: under 3 seconds) ${ms < 3000 ? "✓" : "✗"}`;
+    if (el) el.innerHTML = `${req("R16")} Page loaded in <b>${ms.toFixed(1)} ms</b> (target: under 3 seconds) ${ms < 3000 ? "✓" : "✗"}`;
   }
   bind();
 }
@@ -233,7 +234,7 @@ function loginView() {
     <h1>MakerLoan</h1>
     <p class="muted">Equipment loans for the university makerspace</p>
     <div class="card">
-      <h2>Sign in with your university account ${req("R13")}</h2>
+      <h2>Sign in with your university account ${req("R17")}</h2>
       <p class="muted small">MakerLoan has no separate passwords. Borrowers and staff use their existing university account (simulated single sign-on).</p>
       ${flash && !flash.ok ? `<div class="flash err">${flash.text}</div>` : ""}
       <form id="loginForm" class="row">
@@ -249,7 +250,7 @@ function loginView() {
   </div>`;
 }
 
-// ----- F1: availability & reservations (R01–R03, R15) -----
+// ----- F1: availability & reservations (R01–R03, R16) -----
 function availView() {
   const u = me();
   if (!chosenDate || chosenDate < today()) chosenDate = today();
@@ -438,26 +439,27 @@ const MAP = [
   ["F1", "R01", "Borrower → Availability & reserve", "Pick a date; each item shows Available / On loan / Reserved for that date."],
   ["F1", "R02", "Borrower → Availability & reserve", "Click Reserve. Move time +1 day without pick-up → reservation expires and item is available again."],
   ["F1", "R03", "Borrower → Availability & reserve; Desk → Check-out", "Counter x / 3. Sign in as Mia (2 active), reserve 1 more, then a 4th is refused."],
+  ["F1", "R16", "Borrower → Availability & reserve", "Load time shown under the table (target under 3 s)."],
   ["F2", "R04", "Desk → Check-out", "Choose borrower, item and due date → loan recorded with item, ID, name, borrowing date, due date."],
   ["F2", "R05", "Desk → Check-in", "Choose condition Good/Damaged → return date and condition recorded."],
   ["F2", "R06", "Desk/Manager → Item lookup", "Search an item → status, who has it, due date."],
   ["F2", "R14", "Manager → Asset register; asset IDs everywhere", "Items are identified by their finance asset register ID (FA-…)."],
+  ["F2", "R17", "Sign-in screen", "Sign in with a university account; no separate MakerLoan password."],
   ["F3", "R07", "Borrower → Notifications", "Sign in as Mia, move time +1 day → reminder for the camera due the next day."],
   ["F3", "R08", "Borrower → Notifications", "Sign in as Yusuf → warning for his overdue oscilloscope."],
   ["F3", "R09", "Borrower → Availability; Desk → Check-out", "Clara (overdue > 24 h) cannot reserve or borrow. Return her laptop at Check-in → unblocked."],
   ["F3", "R10", "Desk/Manager → Overdue list", "Item name, borrower name, days overdue."],
   ["F4", "R11", "Desk → Safety briefings", "Record that a borrower completed the briefing for electronics kits and power tools."],
-  ["F4", "R12", "Desk → Check-out", "Check out a power tool to Mia (no briefing) → blocked. Record her briefing → allowed."],
-  ["F5", "R13", "Sign-in screen", "Sign in with a university account; no separate MakerLoan password."],
-  ["F5", "R15", "Borrower → Availability & reserve", "Load time shown under the table (target under 3 s)."]
+  ["F4", "R12", "Desk → Check-out", "Check out a power tool to Mia (no briefing) → blocked. Record her briefing → allowed."]
 ];
 function mapView() {
   return `
   <section class="card">
-    <h2>Requirements map (R01–R15 → prototype)</h2>
+    <h2>Requirements map (Itr2 requirements → prototype)</h2>
     <table><thead><tr><th>Feature</th><th>Req.</th><th>Where in the prototype</th><th>How to demonstrate</th></tr></thead><tbody>
       ${MAP.map(([f, r, where, how]) => `<tr><td>${f}</td><td>${req(r)}</td><td>${esc(where)}</td><td>${esc(how)}</td></tr>`).join("")}
     </tbody></table>
+    <p class="small muted">Iteration 2: feature F5 was removed; its requirements R13 and R15 are deleted. University login is now covered by R17 (F2) and the availability page load time by R16 (F1).</p>
   </section>`;
 }
 
