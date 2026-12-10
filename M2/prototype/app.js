@@ -2,7 +2,7 @@
 // Requirement IDs are marked in comments and shown as tags in the UI.
 // Itr2: F5 removed (R13, R15 deleted). Login is now R17 (F2), availability page load time is now R16 (F1).
 
-const STORE_KEY = "makerloan-demo-v1";
+const STORE_KEY = "makerloan-demo-v2";
 const DAY = 24 * 60 * 60 * 1000;
 const app = document.getElementById("app");
 
@@ -11,17 +11,20 @@ let view = null;      // current tab id
 let flash = null;     // { ok: bool, text: string }
 let lookupQuery = "";
 let chosenDate = null;
+let courseRows = 1;
+let courseDraft = null; // keeps typed values when "+ Add another item type" is clicked
 
 // ---------- persistence ----------
 function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) { const st = JSON.parse(raw); st.courseRequests = st.courseRequests || []; return st; }
   } catch (e) { /* storage unavailable: fall back to seed */ }
   return freshState();
 }
 function freshState() {
   const s = JSON.parse(JSON.stringify(SEED));
+  s.courseRequests = s.courseRequests || [];
   s.currentUserId = null;
   return s;
 }
@@ -51,7 +54,8 @@ const activeLoans = () => state.loans.filter((l) => !l.returnDate);
 const isOverdue = (loan) => !loan.returnDate && now() > dueMoment(loan);
 const activeReservations = () => state.reservations.filter((r) => r.status === "active");
 
-// R03: total of active reservations + items on loan, max 3 at the same time
+// R03 (modified in Itr2): total of active reservations + items on loan, max 3 at the same time.
+// Lecturer course requests (F6) are excluded from this limit.
 const LIMIT = 3;
 const activeCount = (userId) =>
   activeLoans().filter((l) => l.borrowerId === userId).length +
@@ -88,9 +92,20 @@ function sync() {
 function notify(loan, type, text) {
   state.notifications.push({ id: "N" + (state.notifications.length + 1), userId: loan.borrowerId, loanId: loan.id, type, text, at: state.now, read: false });
 }
+function notifyUser(userId, type, text) {
+  state.notifications.push({ id: "N" + (state.notifications.length + 1), userId, loanId: null, type, text, at: state.now, read: false });
+}
+
+// ---------- F6: lecturer course requests (R18–R22) ----------
+const LEAD_DAYS = 7; // R20
+const approvedCourses = () => (state.courseRequests || []).filter((c) => c.status === "approved");
+const datesBetween = (a, b) => { const out = []; for (let d = a; d <= b; d = addDays(d, 1)) out.push(d); return out; };
+function courseOn(assetId, ds) {
+  return approvedCourses().find((c) => c.assigned.includes(assetId) && ds >= c.start && ds <= c.end);
+}
 
 // ---------- availability (R01) ----------
-// Returns { status: "Available" | "On loan" | "Reserved", who, until }
+// Returns { status: "Available" | "On loan" | "Reserved" | "Reserved for course", who, until }
 function statusOn(assetId, ds) {
   const loan = activeLoans().find((l) => l.assetId === assetId);
   if (loan && ds >= loan.borrowDate && (ds <= loan.dueDate || isOverdue(loan))) {
@@ -98,6 +113,9 @@ function statusOn(assetId, ds) {
   }
   const res = activeReservations().find((r) => r.assetId === assetId && r.date === ds);
   if (res) return { status: "Reserved", who: res.borrowerId, until: res.date };
+  // R21: items in an approved lecturer request show as "Reserved for course" on the request dates
+  const course = courseOn(assetId, ds);
+  if (course) return { status: "Reserved for course", who: course.lecturerId, until: course.end, course };
   return { status: "Available" };
 }
 
@@ -137,6 +155,8 @@ function checkout(borrowerId, assetId, dueDate) {
   }
   if (isBlocked(b.id)) return setFlash(false, `Check-out blocked ${req("R09")} ${esc(b.name)} has an item overdue by more than 24 hours.`);
   if (activeLoans().some((l) => l.assetId === assetId)) return setFlash(false, `${esc(it.name)} is already on loan.`);
+  const courseToday = courseOn(assetId, t);
+  if (courseToday) return setFlash(false, `${esc(it.name)} is reserved today for the course "${esc(courseToday.course)}" ${req("R21")}.`);
   const resToday = activeReservations().find((r) => r.assetId === assetId && r.date === t);
   if (resToday && resToday.borrowerId !== b.id) return setFlash(false, `${esc(it.name)} is reserved today by ${esc(user(resToday.borrowerId).name)}.`);
   const ownRes = resToday && resToday.borrowerId === b.id;
@@ -145,6 +165,46 @@ function checkout(borrowerId, assetId, dueDate) {
   // R04: record item, borrower ID + name, borrowing date and due date
   state.loans.push({ id: "L" + (state.loans.length + 1), assetId, borrowerId: b.id, borrowDate: t, dueDate, returnDate: null, condition: null, recordedBy: me().id });
   setFlash(true, `Loan recorded ${req("R04")} ${esc(it.name)} (${esc(assetId)}) → ${esc(b.name)} (${esc(b.uniId)}), borrowed ${fmtDate(t)}, due ${fmtDate(dueDate)}.${ownRes ? " Reservation picked up." : ""}`);
+}
+
+function submitCourseRequest(course, start, end, lines) {
+  const u = me();
+  if (!course.trim()) return setFlash(false, "Enter the course name.");
+  if (!start || !end) return setFlash(false, "Enter the dates you need the items.");
+  if (end < start) return setFlash(false, "The last date cannot be before the first date.");
+  if (!lines.length) return setFlash(false, "Add at least one item type and quantity.");
+  // R20: requests made less than 7 days before the first date are rejected
+  if (start < addDays(today(), LEAD_DAYS)) {
+    return setFlash(false, `Request rejected ${req("R20")} Requests must be made at least ${LEAD_DAYS} days before the first date the items are needed (earliest possible first date: ${fmtDate(addDays(today(), LEAD_DAYS))}).`);
+  }
+  state.courseRequests.push({ id: "CR" + (state.courseRequests.length + 1), lecturerId: u.id, course: course.trim(), start, end, lines, status: "pending", assigned: [], submitted: today() });
+  setFlash(true, `Request submitted ${req("R18")} "${esc(course.trim())}" from ${fmtDate(start)} to ${fmtDate(end)}. The loan desk will approve or deny it.`);
+}
+
+function freeForRange(assetId, start, end) {
+  return datesBetween(start, end).every((d) => statusOn(assetId, d).status === "Available");
+}
+
+function decideCourse(id, approve) {
+  const c = state.courseRequests.find((x) => x.id === id);
+  if (!c || c.status !== "pending") return;
+  if (!approve) {
+    c.status = "denied";
+    // R22: lecturer is notified of the decision
+    notifyUser(c.lecturerId, "course", `Your course request "${c.course}" (${fmtDate(c.start)} – ${fmtDate(c.end)}) was denied.`);
+    return setFlash(true, `Request denied ${req("R19")} Lecturer notified ${req("R22")}.`);
+  }
+  const assigned = [];
+  for (const line of c.lines) {
+    const free = state.items.filter((it) => it.category === line.category && !assigned.includes(it.assetId) && freeForRange(it.assetId, c.start, c.end));
+    if (free.length < line.qty) {
+      return setFlash(false, `Cannot approve: only ${free.length} ${esc(line.category.toLowerCase())}(s) are free for all dates, ${line.qty} requested. Deny the request or ask the lecturer to change it.`);
+    }
+    free.slice(0, line.qty).forEach((it) => assigned.push(it.assetId));
+  }
+  c.status = "approved"; c.assigned = assigned;
+  notifyUser(c.lecturerId, "course", `Your course request "${c.course}" (${fmtDate(c.start)} – ${fmtDate(c.end)}) was approved. Reserved: ${assigned.map((a) => item(a).name).join(", ")}.`);
+  setFlash(true, `Request approved ${req("R19")} ${assigned.length} item(s) reserved for "${esc(c.course)}" ${req("R21")}. Lecturer notified ${req("R22")}.`);
 }
 
 function checkin(loanId, condition) {
@@ -181,6 +241,12 @@ const TABS = {
     ["lookup", "Item lookup"],
     ["overdue", "Overdue list"],
     ["safety", "Safety briefings"],
+    ["courses", "Course requests"],
+    ["map", "Requirements map"]
+  ],
+  lecturer: [
+    ["course", "Course requests"],
+    ["inbox", "Notifications"],
     ["map", "Requirements map"]
   ],
   manager: [
@@ -200,7 +266,8 @@ function render() {
   const unread = state.notifications.filter((n) => n.userId === u.id && !n.read).length;
   const t0 = performance.now();
   const body = ({ avail: availView, mine: mineView, inbox: inboxView, checkout: checkoutView, checkin: checkinView,
-    lookup: lookupView, overdue: overdueView, safety: safetyView, register: registerView, map: mapView })[view]();
+    lookup: lookupView, overdue: overdueView, safety: safetyView, register: registerView, map: mapView,
+    course: courseView, courses: deskCoursesView })[view]();
   app.innerHTML = `
     ${headerView(u)}
     <nav class="tabs">${tabs.map(([id, label]) => `<button class="tab ${id === view ? "active" : ""}" data-tab="${id}">${label}${id === "inbox" && unread ? ` <span class="badge">${unread}</span>` : ""}</button>`).join("")}</nav>
@@ -257,7 +324,7 @@ function availView() {
   const count = activeCount(u.id), blocked = isBlocked(u.id);
   const rows = state.items.map((it) => {
     const s = statusOn(it.assetId, chosenDate);
-    const cls = s.status === "Available" ? "ok" : s.status === "Reserved" ? "warn" : "bad";
+    const cls = s.status === "Available" ? "ok" : s.status.startsWith("Reserved") ? "warn" : "bad";
     return `<tr>
       <td class="mono">${esc(it.assetId)}</td>
       <td>${esc(it.name)}${needsBriefing(it) ? ` <span class="tag" title="Safety briefing needed at pick-up">⚠ briefing</span>` : ""}</td>
@@ -311,9 +378,9 @@ function inboxView() {
   save();
   return `
   <section class="card">
-    <h2>Notifications ${req("R07", "R08")}</h2>
-    <p class="small muted">Sent through the borrower's notification channel (simulated here as an inbox).</p>
-    ${list.length ? list.map((n) => `<div class="note ${n.type}"><div>${n.type === "reminder" ? req("R07") + " 🔔" : req("R08") + " ⚠️"} ${esc(n.text)}</div><div class="small muted">${fmtDateTime(n.at)}</div></div>`).join("")
+    <h2>Notifications ${u.role === "lecturer" ? req("R22") : req("R07", "R08")}</h2>
+    <p class="small muted">Sent through the user's notification channel (simulated here as an inbox).</p>
+    ${list.length ? list.map((n) => `<div class="note ${n.type}"><div>${n.type === "reminder" ? req("R07") + " 🔔" : n.type === "course" ? req("R22") + " 📋" : req("R08") + " ⚠️"} ${esc(n.text)}</div><div class="small muted">${fmtDateTime(n.at)}</div></div>`).join("")
       : `<p class="muted">No notifications yet. Tip: use “+1 day” in the top bar to move time forward.</p>`}
   </section>`;
 }
@@ -380,7 +447,7 @@ function lookupView() {
     ${list.map((it) => {
       const s = statusOn(it.assetId, today());
       const who = s.who ? user(s.who) : null;
-      const cls = s.status === "Available" ? "ok" : s.status === "Reserved" ? "warn" : "bad";
+      const cls = s.status === "Available" ? "ok" : s.status.startsWith("Reserved") ? "warn" : "bad";
       return `<tr><td class="mono">${esc(it.assetId)}</td><td>${esc(it.name)}</td>
         <td><span class="pill ${cls}">${s.status}${s.overdue ? " (overdue)" : ""}</span></td>
         <td>${who ? `${esc(who.name)} <span class="small muted">${esc(who.uniId)}</span>` : "—"}</td>
@@ -422,6 +489,60 @@ function safetyView() {
   </section>`;
 }
 
+// ----- F6: lecturer course requests (R18–R22) -----
+function courseView() {
+  const u = me();
+  const cats = [...new Set(state.items.map((i) => i.category))];
+  const mine = state.courseRequests.filter((c) => c.lecturerId === u.id).slice().reverse();
+  const minStart = addDays(today(), LEAD_DAYS);
+  const rows = Array.from({ length: courseRows }, (_, i) => `
+    <div class="row">
+      <select class="crCat"><option value="">Item type…</option>${cats.map((c) => `<option>${esc(c)}</option>`).join("")}</select>
+      <input class="crQty" type="number" min="1" value="1" style="width:90px"> <span class="small muted">quantity</span>
+    </div>`).join("");
+  return `
+  <section class="card">
+    <h2>Request equipment for a course ${req("R18")}</h2>
+    <form id="courseForm">
+      <div class="grid">
+        <label>Course name<input id="crCourse" placeholder="e.g. Robotics Lab 1" required></label>
+        <label>First date items are needed<input type="date" id="crStart" value="${minStart}"></label>
+        <label>Last date items are needed<input type="date" id="crEnd" value="${addDays(minStart, 1)}"></label>
+      </div>
+      <p class="small muted" style="margin:12px 0 4px">Items needed:</p>
+      ${rows}
+      <div class="row"><button type="button" class="sm" data-act="addrow">+ Add another item type</button></div>
+      <button class="primary">Submit request</button>
+    </form>
+    <p class="small muted">Requests must be made at least ${LEAD_DAYS} days before the first date ${req("R20")}. Course requests are not limited to 3 items ${req("R03")}.</p>
+  </section>
+  <section class="card">
+    <h3>My course requests</h3>
+    ${courseTable(mine, false)}
+  </section>`;
+}
+
+function courseTable(list, withActions) {
+  if (!list.length) return `<p class="muted">No course requests.</p>`;
+  return `<table><thead><tr><th>Course</th>${withActions ? "<th>Lecturer</th>" : ""}<th>Dates</th><th>Items</th><th>Status</th>${withActions ? "<th></th>" : ""}</tr></thead><tbody>
+    ${list.map((c) => `<tr><td>${esc(c.course)}</td>${withActions ? `<td>${esc(user(c.lecturerId).name)}</td>` : ""}
+      <td>${fmtDate(c.start)} – ${fmtDate(c.end)}</td>
+      <td>${c.lines.map((l) => `${l.qty} × ${esc(l.category)}`).join("<br>")}${c.assigned.length ? `<div class="small muted">${c.assigned.map(esc).join(", ")}</div>` : ""}</td>
+      <td><span class="pill ${c.status === "approved" ? "ok" : c.status === "denied" ? "bad" : "warn"}">${c.status}</span></td>
+      ${withActions ? `<td>${c.status === "pending" ? `<button class="primary sm" data-act="approve" data-id="${c.id}">Approve</button> <button class="sm" data-act="deny" data-id="${c.id}">Deny</button>` : ""}</td>` : ""}</tr>`).join("")}
+  </tbody></table>`;
+}
+
+function deskCoursesView() {
+  const list = state.courseRequests.slice().reverse();
+  return `
+  <section class="card">
+    <h2>Lecturer course requests ${req("R19")}</h2>
+    <p class="small muted">Approving reserves free items of each type for all requested dates; students then see them as “Reserved for course” ${req("R21")}. The lecturer is notified of the decision ${req("R22")}.</p>
+    ${courseTable(list, true)}
+  </section>`;
+}
+
 // ----- manager: asset register view (R14) -----
 function registerView() {
   return `
@@ -438,7 +559,7 @@ function registerView() {
 const MAP = [
   ["F1", "R01", "Borrower → Availability & reserve", "Pick a date; each item shows Available / On loan / Reserved for that date."],
   ["F1", "R02", "Borrower → Availability & reserve", "Click Reserve. Move time +1 day without pick-up → reservation expires and item is available again."],
-  ["F1", "R03", "Borrower → Availability & reserve; Desk → Check-out", "Counter x / 3. Sign in as Mia (2 active), reserve 1 more, then a 4th is refused."],
+  ["F1", "R03", "Borrower → Availability & reserve; Desk → Check-out; Lecturer → Course requests", "Counter x / 3. Sign in as Mia (2 active), reserve 1 more, then a 4th is refused. Lecturer course requests are not limited."],
   ["F1", "R16", "Borrower → Availability & reserve", "Load time shown under the table (target under 3 s)."],
   ["F2", "R04", "Desk → Check-out", "Choose borrower, item and due date → loan recorded with item, ID, name, borrowing date, due date."],
   ["F2", "R05", "Desk → Check-in", "Choose condition Good/Damaged → return date and condition recorded."],
@@ -450,7 +571,12 @@ const MAP = [
   ["F3", "R09", "Borrower → Availability; Desk → Check-out", "Clara (overdue > 24 h) cannot reserve or borrow. Return her laptop at Check-in → unblocked."],
   ["F3", "R10", "Desk/Manager → Overdue list", "Item name, borrower name, days overdue."],
   ["F4", "R11", "Desk → Safety briefings", "Record that a borrower completed the briefing for electronics kits and power tools."],
-  ["F4", "R12", "Desk → Check-out", "Check out a power tool to Mia (no briefing) → blocked. Record her briefing → allowed."]
+  ["F4", "R12", "Desk → Check-out", "Check out a power tool to Mia (no briefing) → blocked. Record her briefing → allowed."],
+  ["F6", "R18", "Lecturer → Course requests", "Enter course name, item types, quantities and dates → request submitted."],
+  ["F6", "R19", "Desk → Course requests", "Approve or Deny a pending request."],
+  ["F6", "R20", "Lecturer → Course requests", "Choose a first date less than 7 days away → request rejected."],
+  ["F6", "R21", "Borrower → Availability & reserve; Item lookup", "On the request dates, the reserved items show as “Reserved for course”."],
+  ["F6", "R22", "Lecturer → Notifications", "After approve/deny, the lecturer gets a notification with the decision."]
 ];
 function mapView() {
   return `
@@ -461,6 +587,17 @@ function mapView() {
     </tbody></table>
     <p class="small muted">Iteration 2: feature F5 was removed; its requirements R13 and R15 are deleted. University login is now covered by R17 (F2) and the availability page load time by R16 (F1).</p>
   </section>`;
+}
+
+function readCourseForm() {
+  const crf = document.getElementById("courseForm");
+  const cats = [...crf.querySelectorAll(".crCat")], qtys = [...crf.querySelectorAll(".crQty")];
+  return {
+    course: document.getElementById("crCourse").value,
+    start: document.getElementById("crStart").value,
+    end: document.getElementById("crEnd").value,
+    rows: cats.map((c, i) => ({ category: c.value, qty: Math.max(1, parseInt(qtys[i].value, 10) || 0) }))
+  };
 }
 
 // ---------- event binding ----------
@@ -475,6 +612,9 @@ function bind() {
     if (act === "reserve") reserve(id, chosenDate);
     if (act === "cancel") cancelReservation(id);
     if (act === "checkin") checkin(id, document.getElementById(`cond-${id}`).value);
+    if (act === "addrow") { courseDraft = readCourseForm(); courseRows = Math.min(courseRows + 1, 5); }
+    if (act === "approve") decideCourse(id, true);
+    if (act === "deny") decideCourse(id, false);
     render();
   });
   app.querySelectorAll(".acct").forEach((b) => b.onclick = () => login(b.dataset.email));
@@ -484,6 +624,24 @@ function bind() {
   if (pd) pd.onchange = () => { chosenDate = pd.value || today(); flash = null; render(); };
   const cf = document.getElementById("checkoutForm");
   if (cf) cf.onsubmit = (e) => { e.preventDefault(); checkout(document.getElementById("coBorrower").value, document.getElementById("coItem").value, document.getElementById("coDue").value); render(); };
+  const crf = document.getElementById("courseForm");
+  if (crf && courseDraft) {
+    document.getElementById("crCourse").value = courseDraft.course;
+    document.getElementById("crStart").value = courseDraft.start;
+    document.getElementById("crEnd").value = courseDraft.end;
+    const cs = crf.querySelectorAll(".crCat"), qs = crf.querySelectorAll(".crQty");
+    courseDraft.rows.forEach((r, i) => { if (cs[i]) { cs[i].value = r.category; qs[i].value = r.qty; } });
+    courseDraft = null;
+  }
+  if (crf) crf.onsubmit = (e) => {
+    e.preventDefault();
+    const f = readCourseForm();
+    const before = state.courseRequests.length;
+    submitCourseRequest(f.course, f.start, f.end, f.rows.filter((l) => l.category));
+    if (state.courseRequests.length === before) courseDraft = f; // keep input if the request was not accepted
+    else courseRows = 1;
+    render();
+  };
   const bf = document.getElementById("briefForm");
   if (bf) bf.onsubmit = (e) => { e.preventDefault(); recordBriefing(document.getElementById("brBorrower").value); render(); };
   const lk = document.getElementById("lookup");

@@ -14,7 +14,8 @@ const SEED = {
     { id: "u3", uniId: "S-20233", name: "Clara Schulz",  email: "clara.schulz@uni-berlin.example",  role: "borrower", type: "Student" },
     { id: "u4", uniId: "E-10417", name: "Amira Haddad",  email: "amira.haddad@uni-berlin.example",  role: "borrower", type: "Staff" },
     { id: "u5", uniId: "S-19980", name: "Tim Braun",     email: "tim.braun@uni-berlin.example",     role: "desk",     type: "Loan desk assistant" },
-    { id: "u6", uniId: "E-10002", name: "Jonas Richter", email: "jonas.richter@uni-berlin.example", role: "manager",  type: "Makerspace manager" }
+    { id: "u6", uniId: "E-10002", name: "Jonas Richter", email: "jonas.richter@uni-berlin.example", role: "manager",  type: "Makerspace manager" },
+    { id: "u7", uniId: "E-10310", name: "Prof. Hoffmann", email: "hoffmann@uni-berlin.example",     role: "lecturer", type: "Lecturer" }
   ],
 
   // Equipment, identified by finance asset register ID (R14)
@@ -58,5 +59,13 @@ const SEED = {
     { userId: "u4", recordedBy: "u5", date: "2026-11-05" }
   ],
 
-  notifications: []
+  notifications: [],
+
+  // F6: lecturer course requests (R18–R22)
+  courseRequests: [
+    // Pending: the desk can approve or deny it (R19)
+    { id: "CR1", lecturerId: "u7", course: "Robotics Lab 1", start: "2026-12-10", end: "2026-12-11", lines: [{ category: "Electronics kit", qty: 3 }], status: "pending", assigned: [], submitted: "2026-11-28" },
+    // Approved: students see these cameras as "Reserved for course" on 8–9 Dec (R21)
+    { id: "CR2", lecturerId: "u7", course: "Media Design", start: "2026-12-08", end: "2026-12-09", lines: [{ category: "Camera", qty: 2 }], status: "approved", assigned: ["FA-23-2210", "FA-23-2211"], submitted: "2026-11-20" }
+  ]
 };
